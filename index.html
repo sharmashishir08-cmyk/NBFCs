@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBFC Valuation Tracker — India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f0e8;
+  --paper2:#ede7db;
+  --ink:#1b1916;
+  --ink2:#3a352d;
+  --muted:#7c7264;
+  --faint:#a89e8e;
+  --line:#d8d0c2;
+  --line2:#c8bfae;
+  --accent:#c0392b;
+  --card:#faf7f0;
+  --good:#4a6b3f;
+  --bad:#b0432e;
+  --c-div:#b5462f;
+  --c-veh:#6b7a4f;
+  --c-gold:#bd9233;
+  --c-hou:#42688a;
+  --c-sme:#8a5079;
+  --c-mfi:#a85d3c;
+  --c-psu:#566b6b;
+  --c-digi:#2c4a8f;
+  --c-spe:#5a6b35;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink)}
+body{
+  font-family:'Newsreader',Georgia,serif;
+  font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding:0 0 60px;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(120,110,90,0.025) 27px,rgba(120,110,90,0.025) 28px);
+}
+.wrap{max-width:1340px;margin:0 auto;padding:0 28px}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ── Header ────────────────────────────── */
+header{padding:28px 0 0}
+.toprule{border-top:3px solid var(--ink);border-bottom:1px solid var(--ink)}
+.mast{display:flex;justify-content:space-between;align-items:flex-end;padding:12px 0 10px}
+.mast h1{font-family:'Fraunces',serif;font-weight:900;font-size:38px;line-height:0.92;letter-spacing:-0.02em}
+.mast h1 em{font-style:italic;font-weight:400;color:var(--accent)}
+.mast .meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:0.04em;color:var(--muted);text-transform:uppercase;line-height:1.7}
+.mast .meta b{color:var(--ink)}
+.dek{font-family:'Newsreader',serif;font-style:italic;font-size:14.5px;color:var(--ink2);
+  padding:8px 0 0;max-width:900px;line-height:1.5}
+
+/* ── Filter strip ───────────────────────── */
+.filters{display:flex;gap:0;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:14px}
+.fpill{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.03em;
+  text-transform:uppercase;padding:7px 13px;cursor:pointer;color:var(--muted);
+  background:none;border:none;border-right:1px solid var(--line);transition:color .15s,background .15s}
+.fpill:hover{color:var(--ink);background:var(--paper2)}
+.fpill.on{background:var(--ink);color:var(--paper)}
+.fpill .swatch{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* ── KPI strip ──────────────────────────── */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--ink);border-left:1px solid var(--line)}
+.kpi{padding:12px 16px;border-right:1px solid var(--line)}
+.kpi .k{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-family:'Fraunces',serif;font-weight:600;font-size:25px;line-height:1.05;margin-top:3px;color:var(--ink);letter-spacing:-0.01em}
+.kpi .v small{font-size:13px;color:var(--muted);font-weight:400}
+.kpi .sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);margin-top:2px}
+
+/* ── Scatter section (full width) ─────────── */
+.scatter-section{padding:14px 0 18px;border-bottom:2px solid var(--ink)}
+
+/* top bar: title + axis controls side by side */
+.scatter-topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  border-bottom:1px solid var(--ink);padding-bottom:9px;margin-bottom:10px}
+.s-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--ink);display:flex;align-items:baseline;gap:10px}
+.s-title span{color:var(--muted);font-size:9px;font-weight:400;letter-spacing:0.02em}
+.axctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.axctl label{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.05em;
+  text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:5px}
+.axctl select{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink);
+  background:var(--card);border:1px solid var(--line2);padding:3px 7px;cursor:pointer;border-radius:0}
+.axctl select:focus{outline:1px solid var(--accent)}
+
+/* key reads — 3-across horizontal strip */
+.reads{display:flex;gap:0;margin-bottom:8px;border:1px solid var(--line2);background:var(--card)}
+.read{flex:1;padding:8px 14px;border-right:1px solid var(--line2);min-width:180px}
+.read:last-child{border-right:none}
+.read .lab{display:block;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.07em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.read .body{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink2);line-height:1.4}
+.read .body b{color:var(--accent);font-weight:700}
+
+/* scatter SVG container */
+.scatterbox{position:relative}
+svg#scatter{width:100%;height:auto;display:block;overflow:visible}
+.dot{cursor:pointer;transition:opacity .12s}
+.dot:hover{opacity:1!important}
+.dlabel{font-family:'JetBrains Mono',monospace;font-size:9.5px;fill:var(--ink2);pointer-events:none}
+.axisline{stroke:var(--line2);stroke-width:1}
+.gridline{stroke:var(--line);stroke-width:0.6;stroke-dasharray:2 3}
+.regline{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 4;opacity:0.5}
+.regline-all{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 6;opacity:0.45}
+.vc-halo{pointer-events:none;animation:vc-pulse 2.8s ease-in-out infinite}
+@keyframes vc-pulse{0%,100%{opacity:0.15}50%{opacity:0.35}}
+.axtxt{font-family:'JetBrains Mono',monospace;font-size:9.5px;fill:var(--muted)}
+.axtitle{font-family:'JetBrains Mono',monospace;font-size:10px;fill:var(--ink);letter-spacing:0.04em;text-transform:uppercase}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:7px 10px;border-radius:2px;
+  opacity:0;transition:opacity .1s;z-index:30;line-height:1.5;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.tip b{color:#fff}.tip .acc{color:#e8a07a}
+
+/* footer of scatter: legend + category medians side by side */
+.scatter-foot{display:flex;gap:28px;align-items:flex-start;padding-top:12px;
+  border-top:1px solid var(--line);margin-top:10px;flex-wrap:wrap}
+.legend{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;align-items:center;padding-top:2px}
+.legend span{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);
+  display:flex;align-items:center;gap:4px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}
+.catmed{flex:1;min-width:300px}
+.catmed .h{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.cmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:3px 18px}
+.cmrow{display:grid;grid-template-columns:88px 1fr 34px;align-items:center;gap:5px}
+.cmrow .nm{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--ink2);
+  text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmbar{height:9px;position:relative;background:var(--paper2)}
+.cmbar i{position:absolute;left:0;top:0;height:100%;display:block}
+.cmrow .val{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink);font-weight:500}
+
+/* ── Table section (full width, scrollable) ── */
+.table-section{padding:16px 0 0}
+.table-topbar{display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:1px solid var(--ink);padding-bottom:7px;margin-bottom:0}
+.t-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--ink);display:flex;align-items:baseline;gap:10px}
+.t-title span{color:var(--muted);font-size:9px;font-weight:400}
+.tablewrap{max-height:420px;overflow-y:auto;overflow-x:auto;border-bottom:1px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace}
+thead th{font-size:8.5px;letter-spacing:0.04em;text-transform:uppercase;color:var(--muted);
+  text-align:right;padding:6px 7px;border-bottom:1px solid var(--line2);cursor:pointer;
+  user-select:none;white-space:nowrap;font-weight:500;position:sticky;top:0;
+  background:var(--paper);z-index:2}
+thead th:first-child,thead th:nth-child(2){text-align:left}
+thead th:hover{color:var(--ink)}
+thead th.sorted{color:var(--accent)}
+thead th .ar{font-size:7px;margin-left:2px}
+tbody td{font-size:11px;padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;
+  color:var(--ink2);white-space:nowrap}
+tbody tr:hover{background:var(--paper2)}
+td.tkr{text-align:left;cursor:pointer}
+td.tkr b{color:var(--ink);font-weight:700;border-bottom:1px solid transparent}
+td.tkr:hover b{border-bottom-color:var(--accent);color:var(--accent)}
+td.nm{text-align:left;font-family:'Newsreader',serif;font-size:12px;color:var(--ink2)}
+.badge{font-size:8px;padding:2px 5px;border-radius:2px;color:#fff;letter-spacing:0.02em;text-transform:uppercase}
+.resid{font-size:8px;padding:2px 5px;border-radius:2px;letter-spacing:0.02em}
+.resid.rich{background:rgba(176,67,46,0.14);color:#9c3a26}
+.resid.cheap{background:rgba(74,107,63,0.16);color:#3c5a32}
+.resid.fair{background:rgba(124,114,100,0.13);color:var(--muted)}
+.tagsel{font-family:'JetBrains Mono',monospace;font-size:9px;background:var(--card);
+  border:1px solid var(--line2);color:var(--ink2);padding:1px 3px;cursor:pointer;text-transform:uppercase}
+
+/* ── Detail overlay ──────────────────────── */
+.overlay{position:fixed;inset:0;background:rgba(27,25,22,0.42);display:none;z-index:60;
+  backdrop-filter:blur(2px);align-items:flex-start;justify-content:center;padding:48px 20px;overflow-y:auto}
+.overlay.show{display:flex}
+.sheet{background:var(--paper);max-width:720px;width:100%;border:1px solid var(--ink);
+  box-shadow:0 20px 60px rgba(0,0,0,.3);animation:rise .2s ease}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sheet .sh-top{border-bottom:1px solid var(--ink);padding:20px 26px 16px;display:flex;
+  justify-content:space-between;align-items:flex-start}
+.sheet .sh-top h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;letter-spacing:-0.01em;line-height:1}
+.sheet .sh-top .tk{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:5px}
+.sheet .sh-top .catpill{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;
+  padding:3px 8px;color:#fff;border-radius:2px;display:inline-block;margin-top:8px}
+.closeb{font-family:'JetBrains Mono',monospace;font-size:18px;cursor:pointer;color:var(--muted);background:none;border:none;line-height:1}
+.closeb:hover{color:var(--accent)}
+.mcards{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.mcard{padding:13px 15px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mcard:nth-child(4n){border-right:none}
+.mcard .k{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)}
+.mcard .v{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin-top:3px;color:var(--ink)}
+.mcard .v small{font-size:11px;color:var(--muted);font-weight:400}
+.sh-read{padding:16px 26px;font-family:'Newsreader',serif;font-size:14.5px;color:var(--ink2);
+  line-height:1.6;border-bottom:1px solid var(--line)}
+.sh-read .acc{color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700}
+.sh-note{padding:14px 26px 20px}
+.sh-note .k{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.sh-note textarea{width:100%;min-height:80px;font-family:'Newsreader',serif;font-size:14px;
+  background:var(--card);border:1px solid var(--line2);padding:10px 12px;color:var(--ink);resize:vertical;line-height:1.5}
+
+footer{padding:22px 0 0;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--faint);
+  line-height:1.7;border-top:1px solid var(--line);margin-top:28px}
+footer b{color:var(--muted)}
+
+@media(max-width:800px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .mast h1{font-size:26px}
+  .mcards{grid-template-columns:repeat(2,1fr)}
+  .mcard:nth-child(4n){border-right:1px solid var(--line)}
+  .mcard:nth-child(2n){border-right:none}
+  .reads{flex-direction:column}
+  .read{border-right:none;border-bottom:1px solid var(--line2)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="toprule">
+    <div class="mast">
+      <h1>The NBFC <em>Multiples</em> Ledger</h1>
+      <div class="meta">
+        <div>Listed Indian NBFCs · <b>50 names</b></div>
+        <div>Data as of <b>~May 2026</b></div>
+        <div><span style="color:var(--accent)">●</span> Indicative — verify before use</div>
+      </div>
+    </div>
+  </div>
+  <p class="dek">
+    Lenders trade on <em>book value, not earnings</em> — P/B is only legible against the return on that book. Default view: P/B vs RoE.
+    The dashed line is the multiple the market "should" pay for each return level — above it you're paying for growth or scarcity, below it the market discounts risk, cyclicality, or a PSU tag.
+    A new <em>Digital / Consumer</em> category (Kissht, SBI Cards, Paisalo) shows where the unsecured-credit discount sits.
+  </p>
+</header>
+
+<div class="filters" id="filters"></div>
+<div class="kpis" id="kpis"></div>
+
+<!-- ── Full-width scatter ─────────────────── -->
+<div class="scatter-section">
+  <div class="scatter-topbar">
+    <div class="s-title">Valuation Scatter <span id="sc-count"></span></div>
+    <div class="axctl">
+      <label>x <select id="ax-x"></select></label>
+      <label>y <select id="ax-y"></select></label>
+      <label>size <select id="ax-s"></select></label>
+    </div>
+  </div>
+  <div class="reads" id="reads"></div>
+  <div class="scatterbox">
+    <svg id="scatter" viewBox="0 0 1200 500"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <div class="scatter-foot">
+    <div class="legend" id="legend"></div>
+    <div class="catmed" id="catmed"></div>
+  </div>
+</div>
+
+<!-- ── Compact scrollable table ──────────── -->
+<div class="table-section">
+  <div class="table-topbar">
+    <div class="t-title">Company Table <span>↑ click ticker to drill in · click column header to sort</span></div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  <b>Method.</b> P/B and market cap sourced primarily from Screener.in (consolidated, May 2026). RoE / RoA / AUM growth / GNPA / NIM are most-recent reported or estimated figures — refresh against company filings before any decision.
+  "Rich / Cheap" badges are residuals to the fitted P/B–RoE line for the current filter set — a relative signal within this universe, not a recommendation. Loss-making and stressed names are excluded from the fitted line.
+  <b>Digital category:</b> Kissht listed May 8 2026 at ₹171 (IPO), now ~₹262 (~1.4x book). SBI Cards NIM (~20%) reflects revolving card balances, not comparable to secured lenders. Paisalo Digital is a small-cap benchmark only.
+  <b>New listings caveat:</b> SK Finance (Dec 2024), Manba (Sep 2024), Avanse (2024), Fedbank Financial Services (Nov 2023) — limited listed track record.
+  Universe covers ~50 of ~270 listed NBFCs. <b>Not investment advice.</b>
+</footer>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ─── DATA ─────────────────────────────────────────── */
+const CATS = {
+  div:{name:'Diversified',  hex:'#b5462f'},
+  veh:{name:'Vehicle',      hex:'#6b7a4f'},
+  gold:{name:'Gold loan',   hex:'#bd9233'},
+  hou:{name:'Housing',      hex:'#42688a'},
+  sme:{name:'SME / MSME',   hex:'#8a5079'},
+  mfi:{name:'Microfinance', hex:'#a85d3c'},
+  psu:{name:'PSU / Infra',  hex:'#566b6b'},
+  digi:{name:'Digital / Consumer', hex:'#2c4a8f'},
+  spe:{name:'Specialty',    hex:'#5a6b35'}
+};
+
+const DATA = [
+  {t:'BAJFINANCE', n:'Bajaj Finance',           c:'div',  mcap:565472,pb:4.96,pe:30,  roe:21.0,roa:4.6, aumg:22, gnpa:1.01,nim:9.8, note:'The benchmark. Diversified retail + SME + mortgage at ₹5L cr AUM, GNPA ~1%. ~5x book — the market is paying for two decades of compounding and a 51m-user digital moat. Re-rating risk if growth dips below ~20%.'},
+  {t:'CHOLAFIN',   n:'Cholamandalam Inv & Fin',  c:'div',  mcap:131080,pb:4.30,pe:33,  roe:19.7,roa:2.6, aumg:25, gnpa:2.8, nim:7.6, note:'Murugappa-backed, vehicle finance core diversifying into LAP, home loans, SME. Premium on consistent ~20% RoE and fastest growth among large diversifieds.'},
+  {t:'LTF',        n:'L&T Finance',              c:'div',  mcap:70000, pb:2.30,pe:26,  roe:11.5,roa:2.4, aumg:18, gnpa:3.0, nim:7.2, note:'Retailisation story — pivoting from wholesale/infra to a fully retail book. Re-rated ~95% YoY on the narrative; RoE still mid-teens, multiple runs ahead of returns.'},
+  {t:'SUNDARMFIN', n:'Sundaram Finance',         c:'div',  mcap:53000, pb:3.50,pe:27,  roe:14.0,roa:2.2, aumg:18, gnpa:1.5, nim:5.0, note:'Conservative, deposit-rich vehicle financier with pristine asset quality. Commands a quality premium despite modest RoE — the market pays for low credit cost and through-cycle stability.'},
+  {t:'POONAWALLA', n:'Poonawalla Fincorp',       c:'div',  mcap:33703, pb:3.01,pe:null,roe:6.0, roa:1.5, aumg:40, gnpa:1.34,nim:8.5, note:'Turnaround / build-out. Heavy investment phase has crushed near-term RoE, but the market pays 3x book on a bet the Poonawalla franchise scales into a high-RoE consumer lender. Pure optionality multiple.'},
+  {t:'HDBFS',      n:'HDB Financial Services',   c:'div',  mcap:54894, pb:2.67,pe:22,  roe:14.0,roa:2.5, aumg:25, gnpa:2.5, nim:9.0, note:'HDFC Bank\'s NBFC arm — listed 2024. Diversified retail: personal loans, business loans, vehicle, gold. Bank parentage justifies a quality premium; ~14% RoE at 2.7x book — discipline over aggression.'},
+  {t:'IIFL',       n:'IIFL Finance',             c:'div',  mcap:20343, pb:1.50,pe:null,roe:11.5,roa:1.8, aumg:35, gnpa:3.5, nim:10.0,note:'Diversified: home loans, gold, MSME, microfinance. RBI gold-loan ban (Mar 2024) hit hard; lifting now. AUM recovering fast (~35%). RoE suppressed on provisioning drag. Recovery trade at 1.5x book.'},
+  {t:'EDELWEISS',  n:'Edelweiss Financial',      c:'div',  mcap:10679, pb:2.81,pe:21,  roe:8.7, roa:1.5, aumg:15, gnpa:3.0, nim:8.0, note:'Conglomerate: credit + asset management + insurance. RoE of ~8.7% weighed down by transition from wholesale to retail and capital tied up across segments. Asset management arm (EAAA) filing for separate IPO — value unlocking.'},
+
+  {t:'SHRIRAMFIN', n:'Shriram Finance',          c:'veh',  mcap:222848,pb:2.70,pe:14,  roe:19.1,roa:3.63,aumg:14.9,gnpa:4.5,nim:8.5, note:'Largest used-CV financier. ~19% RoE, 3.6% RoA at only 2.7x book — the classic "cheap for its returns" name. Higher GNPA optics (deep-subprime borrower base) keep the multiple capped vs Bajaj/Chola.'},
+  {t:'M&MFIN',     n:'Mahindra & M Finance',     c:'veh',  mcap:37000, pb:1.70,pe:13,  roe:12.0,roa:1.8, aumg:17, gnpa:3.7, nim:6.5, note:'Rural / semi-urban vehicle finance, tied to the farm and auto cycle. Lumpy RoE and seasonal asset quality keep it near book — a cyclical, not a compounder.'},
+  {t:'MUTHOOTCAP', n:'Muthoot Capital Services', c:'veh',  mcap:1300,  pb:1.00,pe:10,  roe:10.0,roa:2.5, aumg:12, gnpa:3.5, nim:10.0,note:'Two-wheeler and small CV financier — Muthoot Pappachan Group (distinct from Muthoot Finance). Sub-₹2k cr, near book; useful as a lower-bound benchmark for vehicle finance with no scale or parentage premium.'},
+  {t:'MANBA',      n:'Manba Finance',            c:'veh',  mcap:1200,  pb:2.00,pe:12,  roe:15.0,roa:3.5, aumg:25, gnpa:3.0, nim:12.0,note:'Small listed 2-wheeler and LCV financier — IPO Sep 2024. Focused on Tier-3/4 borrowers. ~15% RoE, 2x book; small-cap growth premium. Useful lower-end data point for vehicle finance multiples.'},
+
+  {t:'MUTHOOTFIN', n:'Muthoot Finance',          c:'gold', mcap:134668,pb:3.30,pe:13,  roe:25.0,roa:5.2, aumg:37, gnpa:3.0, nim:11.0,note:'Gold-loan leader. FY26 profit nearly doubled on the gold-price surge; ~25% RoE, 5% RoA. Highest-return large NBFC, yet under 3.5x book — market discounts gold-price cyclicality and treats the windfall as non-repeatable.'},
+  {t:'MANAPPURAM', n:'Manappuram Finance',       c:'gold', mcap:22553, pb:1.60,pe:50,  roe:8.0, roa:2.5, aumg:15, gnpa:3.5, nim:13.0,note:'Gold loans plus the Asirvad MFI drag. MFI stress has gutted consolidated earnings (hence optically high P/E on depressed profit). Cheap on book; the gold core is sound, the MFI book is the question.'},
+
+  {t:'BAJAJHFL',   n:'Bajaj Housing Finance',    c:'hou',  mcap:70733, pb:3.14,pe:28,  roe:13.0,roa:2.4, aumg:24, gnpa:0.3, nim:4.0, note:'2nd-largest HFC within 7 years. Near-zero GNPA, ~24% growth, but prime-mortgage RoE is structurally low. Multiple sits on growth + parentage, not returns — de-rated ~30% from listing froth.'},
+  {t:'LICHSGFIN',  n:'LIC Housing Finance',      c:'hou',  mcap:31565, pb:0.90,pe:5.7, roe:15.5,roa:1.6, aumg:8,  gnpa:3.0, nim:2.7, note:'The deep-value anchor. ~15.5% RoE but trades below book at ~6x earnings — a state-linked, slow-growth, thin-margin franchise the market refuses to re-rate. Cheapest large NBFC on every metric.'},
+  {t:'PNBHOUSING', n:'PNB Housing Finance',      c:'hou',  mcap:25000, pb:1.43,pe:12,  roe:12.0,roa:2.4, aumg:18, gnpa:1.0, nim:3.7, note:'Post-clean-up re-rating. Asset quality fixed, retail + affordable mix improving. Still ~1.4x book — caught between value and growth buckets.'},
+  {t:'AAVAS',      n:'Aavas Financiers',         c:'hou',  mcap:12694, pb:3.05,pe:22,  roe:12.5,roa:3.3, aumg:20, gnpa:1.1, nim:5.0, note:'Affordable-housing pioneer in tier-2/3. High RoA but RoE held back by low leverage; 3x book for a long, clean growth runway. Rich for current RoE — pricing the leverage ramp.'},
+  {t:'HOMEFIRST',  n:'Home First Finance',       c:'hou',  vc:true, mcap:12861, pb:3.50,pe:27,  roe:16.0,roa:3.6, aumg:30, gnpa:1.7, nim:5.5, note:'Tech-led affordable HFC, fastest grower (~30%). Best growth + RoA among small HFCs — carries the richest housing multiple after Bajaj HFL.'},
+  {t:'APTUS',      n:'Aptus Value Housing',      c:'hou',  mcap:15285, pb:2.90,pe:19,  roe:17.0,roa:7.0, aumg:25, gnpa:1.2, nim:9.0, note:'Self-employed, semi-urban South India. Eye-watering ~7% RoA from high-yield small-ticket lending; RoE depressed by very low leverage. Best fundamentals-per-multiple in housing.'},
+  {t:'INDIASHLTR', n:'India Shelter Finance',    c:'hou',  vc:true, mcap:9428,  pb:2.80,pe:22,  roe:14.0,roa:4.5, aumg:35, gnpa:1.0, nim:6.0, note:'Newest listed affordable HFC, AUM growing ~35%. High RoA, clean book; multiple sits on growth durability. Market underwriting a multi-year compounding runway.'},
+  {t:'CANFINHOME', n:'Can Fin Homes',            c:'hou',  mcap:10715, pb:1.80,pe:12,  roe:17.5,roa:2.2, aumg:10, gnpa:0.9, nim:3.6, note:'Canara Bank-promoted, salaried-prime book. ~17.5% RoE and lowest GNPA in HFC peer set, yet only ~1.8x book — penalised for slow (~10%) growth. Value pick in housing.'},
+  {t:'AADHARHFC',  n:'Aadhar Housing Finance',   c:'hou',  mcap:20716, pb:2.75,pe:22,  roe:18.0,roa:3.5, aumg:20, gnpa:1.5, nim:6.0, note:'Blackstone-backed affordable HFC, EWS/LIG focus. ~18% RoE and 3.5% RoA — one of the better-returning HFCs. 2.75x book is a modest premium vs Aavas despite comparable or stronger returns.'},
+  {t:'SAMMAANCAP', n:'Sammaan Capital',          c:'hou',  mcap:20513, pb:0.50,pe:10,  roe:5.0, roa:1.0, aumg:-5, gnpa:4.0, nim:4.0, note:'Formerly Indiabulls Housing Finance — the cautionary tale. Zero promoter holding, shrinking loan book, sub-5% RoE, brand tarnished by legacy wholesale exposures. 0.5x book — deepest housing discount in the universe.'},
+  {t:'GICHSGFIN',  n:'GIC Housing Finance',      c:'hou',  mcap:3500,  pb:0.75,pe:7,   roe:12.0,roa:1.7, aumg:9,  gnpa:3.5, nim:3.5, note:'GIC-promoted small HFC. Decent RoE on thin-margin salaried book, but slow growth, no digital edge. Below book — a bond-equivalent dividend holding rather than a growth stock.'},
+  {t:'REPCOHOME',  n:'Repco Home Finance',       c:'hou',  mcap:2487,  pb:0.70,pe:5.4, roe:14.0,roa:2.8, aumg:9,  gnpa:2.8, nim:4.5, note:'Deep value / value trap debate. ~14% RoE at 0.7x book and ~5x earnings, but persistently low growth and a stagnant South-India base keep it in the bargain bin.'},
+
+  {t:'FIVESTAR',   n:'Five Star Business Fin',   c:'sme',  vc:true, mcap:14781, pb:3.00,pe:17,  roe:18.0,roa:7.5, aumg:30, gnpa:1.5, nim:16.0,note:'Secured small-business loans to micro-entrepreneurs at very high yields (~16% NIM, ~7.5% RoA). Fully equity-funded. Best unit economics in the SME cohort.'},
+  {t:'SBFC',       n:'SBFC Finance',             c:'sme',  mcap:10436, pb:2.80,pe:23,  roe:11.0,roa:3.5, aumg:30, gnpa:2.7, nim:9.5, note:'Secured MSME + gold. Lowest RoE in the MSME peer set (~11%) — deliberate trade of growth for asset quality. 2.8x book already prices the bull-case RoE expansion to 14–15%.'},
+  {t:'CGCL',       n:'Capri Global Capital',     c:'sme',  mcap:19085, pb:2.65,pe:20,  roe:14.0,roa:3.0, aumg:30, gnpa:2.0, nim:9.0, note:'MSME + home loan NBFC; recently filed a USD 1bn GMTN programme — rare for this size. ~14% RoE, 2.65x book, clean book. GMTN move into international capital markets signals serious ambition.'},
+  {t:'MASFIN',     n:'MAS Financial Services',   c:'sme',  mcap:5500,  pb:2.20,pe:15,  roe:14.0,roa:2.8, aumg:25, gnpa:2.3, nim:7.0, note:'Through-the-cycle MSME and 2-wheeler financier with a long unbroken profit record. Conservative, partner-led (co-lending) model; modest multiple for steady mid-teens returns.'},
+  {t:'NORTHARC',   n:'Northern Arc Capital',     c:'sme',  vc:true, mcap:6500,  pb:2.00,pe:14,  roe:14.0,roa:3.0, aumg:25, gnpa:1.5, nim:7.0, note:'B2B debt marketplace — lends wholesale to MFIs, small NBFCs, and fintechs who on-lend to end customers. Structurally insulated from direct credit risk (diversified across 150+ originators). Unique positioning justifies 2x book for 14% RoE.'},
+  {t:'FEDFINA',    n:'Fedbank Financial Services',c:'sme', mcap:4500,  pb:1.80,pe:15,  roe:13.0,roa:2.5, aumg:22, gnpa:2.5, nim:8.0, note:'Federal Bank\'s NBFC arm — listed Nov 2023. LAP, gold loans, micro-business to Kerala/South customer base. Bank parentage is the quality anchor; ~13% RoE at 1.8x book — modest multiple for a still-building public track record.'},
+  {t:'UGROCAP',    n:'Ugro Capital',             c:'sme',  mcap:2500,  pb:1.30,pe:14,  roe:10.0,roa:2.0, aumg:30, gnpa:2.5, nim:9.0, note:'Data-tech SME lender, scaling fast but RoE still building. Near book — market wants proof the analytics edge converts into durable returns before paying up.'},
+  {t:'ARMANFIN',   n:'Arman Financial Services', c:'sme',  mcap:1500,  pb:2.50,pe:10,  roe:18.0,roa:5.0, aumg:30, gnpa:5.0, nim:15.0,note:'Gujarat-based micro and small-business lender — 18% RoE and 5% RoA. Strong through-cycle track record. 2.5x book is the market paying for consistent execution in a niche where most peers are stumbling.'},
+
+  {t:'CREDITACC',  n:'CreditAccess Grameen',     c:'mfi',  mcap:20932, pb:2.65,pe:26,  roe:14.0,roa:3.5, aumg:21, gnpa:4.5, nim:13.0,note:'Largest, best-run MFI — the only microfinance name the market still rewards. RoE recovering off the sector stress cycle; premium to peers reflects rural reach and survivorship. The "quality MFI" trade.'},
+  {t:'SATIN',      n:'Satin Creditcare Network', c:'mfi',  mcap:2321,  pb:0.80,pe:null,roe:8.0, roa:1.5, aumg:18, gnpa:7.0, nim:13.0,note:'Legacy MFI — 30+ years old, 23 states, recovering from the 2024-25 delinquency wave. Q4 FY26 profit surged 640% YoY as provisions normalised. Yet 0.8x book and GNPA near 7% — market pricing in a second stress wave.'},
+  {t:'MUTHOOTMF',  n:'Muthoot Microfin',         c:'mfi',  mcap:3200,  pb:0.85,pe:null,roe:-12.0,roa:-2.0,aumg:-10,gnpa:9.0,nim:13.0,note:'Muthoot Finance\'s MFI sub — listed Dec 2023. Caught in the same sector delinquency wave with GNPA near 9% and AUM shrinking. Sub-book, loss-making; excluded from regression. Muthoot parentage is the only floor.'},
+  {t:'FUSION',     n:'Fusion Finance',           c:'mfi',  mcap:2000,  pb:0.80,pe:null,roe:-10.0,roa:-2.0,aumg:0,  gnpa:12.0,nim:11.0,note:'Caught in the worst of the 2024-25 MFI delinquency wave — loss-making, GNPA in double digits. Excluded from the fitted line. Recovery / distress option, not a compounder.'},
+  {t:'SPANDANA',   n:'Spandana Sphoorty',        c:'mfi',  mcap:2500,  pb:0.70,pe:null,roe:-8.0, roa:-1.5,aumg:-5, gnpa:10.0,nim:13.0,note:'Same stress story — shrinking book, elevated credit cost, sub-book valuation. Excluded from the fitted line. Survival and asset-quality stabilisation are the only questions.'},
+
+  {t:'PFC',        n:'Power Finance Corp',       c:'psu',  mcap:141000,pb:1.00,pe:6.5, roe:19.0,roa:3.2, aumg:12, gnpa:2.5, nim:3.5, note:'The PSU-discount paradox: ~19% RoE, record ₹20k cr profit, yet only ~1x book and ~6x earnings. State ownership, power-sector concentration, and the REC merger overhang keep the multiple structurally low. Highest RoE-to-P/B gap in the universe.'},
+  {t:'RECLTD',     n:'REC Limited',              c:'psu',  mcap:89000, pb:1.10,pe:6.5, roe:20.0,roa:2.7, aumg:13, gnpa:1.5, nim:3.6, note:'Twin of PFC — ~20% RoE at ~1.1x book. Power-infra lender, high dividend yield, cheap on every lens. Re-rating tied to the PFC merger and asset-quality clean-up holding.'},
+  {t:'IRFC',       n:'Indian Railway Fin Corp',  c:'psu',  mcap:127431,pb:2.84,pe:23,  roe:13.0,roa:1.4, aumg:12, gnpa:0.0, nim:1.4, note:'The anomaly: zero-NPA, sovereign-counterparty (Railways) lender on wafer-thin ~1.4% NIM and 13% RoE — yet ~2.8x book and 23x earnings. Trades like a quasi-sovereign annuity. Expensive for its actual returns.'},
+  {t:'IREDA',      n:'Indian Renewable Energy',  c:'psu',  mcap:37433, pb:2.90,pe:20,  roe:17.0,roa:2.5, aumg:30, gnpa:2.5, nim:3.2, note:'Green-energy-only PSU lender, fastest-growing in the infra cohort (~30%). Market pays a thematic (renewables tailwind) premium the other PSU NBFCs don\'t get — but de-rated sharply from IPO froth.'},
+  {t:'HUDCO',      n:'Housing & Urban Dev Corp', c:'psu',  mcap:48000, pb:2.50,pe:11,  roe:15.0,roa:2.0, aumg:15, gnpa:3.0, nim:3.0, note:'State-owned wholesale housing lender — funds housing boards, urban development, and large developers. ~15% RoE at 2.5x book; thematic tailwind from PMAY housing targets keeps it supported despite a thin margin profile.'},
+
+  {t:'KISSHT',     n:'OnEMI Technology (Kissht)',c:'digi', vc:true, mcap:4588,  pb:1.40,pe:18,  roe:18.0,roa:5.0, aumg:80, gnpa:2.9, nim:18.0,note:'Standout FY26 NBFC IPO. Listed at ₹191 (11% premium), now ~₹262 (~1.4x book). Digital unsecured personal loans + LAP via Si Creva NBFC. 94% unsecured book and rising GNPA (0.05% → 2.89%) are the discount drivers. Regression line implies ~2.5x fair P/B for 18% RoE — the gap is the structural unsecured discount. 9MFY26 recovery looks real after FY25 revenue contraction.'},
+  {t:'SBICARD',    n:'SBI Cards & Payment Services',c:'digi',mcap:57000,pb:3.50,pe:15,roe:22.0,roa:4.5, aumg:12, gnpa:1.9, nim:20.0,note:'India\'s second-largest credit card issuer. ~20% NIM on revolving balances is the highest in the listed NBFC universe; ~22% RoE at 3.5x book. Slowing card spends and tighter unsecured norms are pressuring growth. Pure-play on India\'s credit card penetration journey — currently 6% of adults vs 70%+ in developed markets.'},
+  {t:'PAISALO',    n:'Paisalo Digital',          c:'digi', mcap:780,   pb:1.20,pe:15,  roe:9.0, roa:2.0, aumg:15, gnpa:3.0, nim:10.0,note:'Tiny listed digital NBFC using fintech-driven origination for small personal and microenterprise loans. Benchmark for what a sub-₹1,000 cr digital lender looks like on multiples — near book, modest returns, no scale premium.'},
+
+  // ── Recent mandate-wave listings ────────────────────────────────────────
+  {t:'AYE',      n:'Aye Finance',              c:'sme',  vc:true, mcap:2800, pb:0.95,pe:15,  roe:12.0,roa:3.5, aumg:27, gnpa:4.77,nim:16.0,note:'The most VC-native NBFC IPO: Elevation Capital invested at seed in 2015, CapitalG/Alphabet followed, LGT Capital and Alpha Wave India also on cap table. Listed Feb 2026 at ₹129; stock has since drifted to ~₹90 (near book). Listed at 1.04x subscription — weakest in the wave. GNPA deteriorated from 0.05% (FY23) to 4.85% (Sep 2025), recovering to 4.77% by FY26 end. Market is discounting the GNPA trajectory, not the business model. AUM ₹7,044 cr growing 27% YoY.'},
+  {t:'TATACAP',  n:'Tata Capital',             c:'div',  mcap:129851,pb:2.83,pe:27,  roe:10.5,roa:1.8, aumg:20, gnpa:2.2, nim:8.0, note:'Tata Sons subsidiary — listed Oct 2025 as India\'s 4th-largest IPO of 2025 at ₹15,511 cr. Absorbed Tata Motors Finance (loss-making at merger, PAT-breakeven by Q3 FY26). No external VC/PE investors — a pure Tata Group capital vehicle. ~10.5% RoE at 2.8x book; the Tata brand premium is explicit — the market is paying well above what the fundamentals would imply for an independent lender at similar returns.'}
+];
+];
+
+const METRICS = {
+  pb:  {label:'P/B',   fmt:v=>v==null?'—':v.toFixed(2)+'x', ax:'P/B (×)'},
+  pe:  {label:'P/E',   fmt:v=>v==null?'—':v.toFixed(0)+'x', ax:'P/E (×)'},
+  roe: {label:'RoE',   fmt:v=>v.toFixed(1)+'%', ax:'Return on equity (%)'},
+  roa: {label:'RoA',   fmt:v=>v.toFixed(1)+'%', ax:'Return on assets (%)'},
+  aumg:{label:'AUM gr',fmt:v=>v.toFixed(0)+'%', ax:'AUM growth (%)'},
+  gnpa:{label:'GNPA',  fmt:v=>v.toFixed(1)+'%', ax:'Gross NPA (%)'},
+  nim: {label:'NIM',   fmt:v=>v.toFixed(1)+'%', ax:'Net interest margin (%)'},
+  mcap:{label:'Mkt cap',fmt:v=>fmtCr(v),        ax:'Market cap'}
+};
+const X_OPTS=['roe','roa','aumg','nim','gnpa'];
+const Y_OPTS=['pb','pe'];
+const S_OPTS=['mcap','aumg'];
+
+function fmtCr(v){
+  if(v>=100000) return '₹'+(v/100000).toFixed(2)+'L cr';
+  return '₹'+Math.round(v).toLocaleString('en-IN')+' cr';
+}
+
+/* ─── STATE ─────────────────────────────── */
+const state={active:new Set(Object.keys(CATS)),ax:'roe',ay:'pb',as_:'mcap',sortKey:'mcap',sortDir:-1,tags:{},notes:{}};
+DATA.forEach(d=>{state.notes[d.t]=d.note;});
+
+/* ─── HELPERS ───────────────────────────── */
+function filtered(){return DATA.filter(d=>state.active.has(d.c));}
+function median(arr){if(!arr.length)return null;const s=[...arr].sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function regression(pts,xk,yk){
+  const v=pts.filter(p=>p[xk]!=null&&p[yk]!=null&&isFinite(p[xk])&&isFinite(p[yk])&&p[yk]>0&&p[xk]>0);
+  const n=v.length;if(n<3)return null;
+  let sx=0,sy=0,sxy=0,sxx=0;
+  v.forEach(p=>{sx+=p[xk];sy+=p[yk];sxy+=p[xk]*p[yk];sxx+=p[xk]*p[xk];});
+  const slope=(n*sxy-sx*sy)/(n*sxx-sx*sx),intercept=(sy-slope*sx)/n;
+  return{slope,intercept,n,predict:x=>slope*x+intercept};
+}
+function niceTicks(min,max,n){
+  const range=max-min,step=Math.pow(10,Math.floor(Math.log10(range/n)));
+  const err=range/n/step;let s=step;
+  if(err>=5)s*=5;else if(err>=2)s*=2;
+  const start=Math.ceil(min/s)*s,out=[];
+  for(let v=start;v<=max+1e-9;v+=s)out.push(+v.toFixed(6));
+  return out;
+}
+function fmtTick(v,k){
+  if(k==='pb')return v.toFixed(1)+'x';
+  if(k==='pe')return v.toFixed(0);
+  if(k==='mcap')return(v/100000).toFixed(0)+'L';
+  return v.toFixed(0)+(['roe','roa','aumg','gnpa','nim'].includes(k)?'%':'');
+}
+
+/* ─── FILTERS ───────────────────────────── */
+function buildFilters(){
+  const el=document.getElementById('filters');
+  let html=`<button class="fpill ${state.active.size===Object.keys(CATS).length?'on':''}" data-c="ALL">All</button>`;
+  for(const k in CATS)html+=`<button class="fpill ${state.active.has(k)?'on':''}" data-c="${k}"><span class="swatch" style="background:${CATS[k].hex}"></span>${CATS[k].name}</button>`;
+  el.innerHTML=html;
+  el.querySelectorAll('.fpill').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c;
+    if(c==='ALL'){state.active=new Set(Object.keys(CATS));}
+    else{
+      if(state.active.size===Object.keys(CATS).length){state.active=new Set([c]);}
+      else if(state.active.has(c)){state.active.delete(c);if(!state.active.size)state.active=new Set(Object.keys(CATS));}
+      else{state.active.add(c);}
+    }
+    renderAll();
+  });
+}
+
+/* ─── KPIs ──────────────────────────────── */
+function buildKpis(){
+  const d=filtered(),reg=regression(d,state.ax,state.ay);
+  const mpb=median(d.map(x=>x.pb).filter(v=>v!=null));
+  const mroe=median(d.map(x=>x.roe).filter(v=>v!=null));
+  const tot=d.reduce((a,x)=>a+x.mcap,0);
+  const slopeTxt=reg?`+${reg.slope.toFixed(3)}x`:'—';
+  const xlab=METRICS[state.ax].label,ylab=METRICS[state.ay].label;
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi"><div class="k">Names in view</div><div class="v">${d.length}</div><div class="sub">of ${DATA.length} listed</div></div>
+    <div class="kpi"><div class="k">Median ${ylab}</div><div class="v">${mpb!=null?mpb.toFixed(2):'—'}<small>x</small></div><div class="sub">book-value multiple</div></div>
+    <div class="kpi"><div class="k">Median RoE</div><div class="v">${mroe!=null?mroe.toFixed(1):'—'}<small>%</small></div><div class="sub">return on equity</div></div>
+    <div class="kpi"><div class="k">Aggregate mkt cap</div><div class="v">${(tot/100000).toFixed(1)}<small>L cr</small></div><div class="sub">₹ combined</div></div>
+    <div class="kpi"><div class="k">Price of returns</div><div class="v">${slopeTxt}</div><div class="sub">${ylab} per +1pp ${xlab}</div></div>`;
+}
+
+/* ─── SCATTER ───────────────────────────── */
+function buildScatter(){
+  const svg=document.getElementById('scatter');
+  const d=filtered();
+  const xk=state.ax,yk=state.ay,sk=state.as_;
+  const W=1200,H=500,m={l:58,r:22,t:16,b:50};
+  const pw=W-m.l-m.r,ph=H-m.t-m.b;
+
+  const xs=d.map(p=>p[xk]).filter(v=>v!=null&&isFinite(v));
+  const ys=d.map(p=>p[yk]).filter(v=>v!=null&&isFinite(v));
+  let xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+  const xpad=(xmax-xmin)*0.12||1,ypad=(ymax-ymin)*0.12||1;
+  xmin-=xpad;xmax+=xpad;ymin=Math.min(0,ymin)-ypad*0.4;ymax+=ypad;
+
+  const X=v=>m.l+(v-xmin)/(xmax-xmin)*pw;
+  const Y=v=>m.t+ph-(v-ymin)/(ymax-ymin)*ph;
+
+  const svals=d.map(p=>p[sk]).filter(v=>v!=null);
+  const smin=Math.min(...svals),smax=Math.max(...svals);
+  const R=v=>{const t=(Math.sqrt(v)-Math.sqrt(smin))/(Math.sqrt(smax)-Math.sqrt(smin)||1);return 5+t*22;};
+
+  let s='';
+  const xticks=niceTicks(xmin,xmax,7),yticks=niceTicks(ymin,ymax,6);
+  yticks.forEach(t=>{const y=Y(t);
+    s+=`<line class="gridline" x1="${m.l}" y1="${y}" x2="${W-m.r}" y2="${y}"/>`;
+    s+=`<text class="axtxt" x="${m.l-8}" y="${y+3.5}" text-anchor="end">${fmtTick(t,yk)}</text>`;});
+  xticks.forEach(t=>{const x=X(t);
+    s+=`<line class="gridline" x1="${x}" y1="${m.t}" x2="${x}" y2="${m.t+ph}" opacity="0.5"/>`;
+    s+=`<text class="axtxt" x="${x}" y="${m.t+ph+17}" text-anchor="middle">${fmtTick(t,xk)}</text>`;});
+  if(xmin<0&&xmax>0){const zx=X(0);s+=`<line class="axisline" x1="${zx}" y1="${m.t}" x2="${zx}" y2="${m.t+ph}" stroke-dasharray="2 3"/>`;}
+  s+=`<line class="axisline" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${m.t+ph}"/>`;
+  s+=`<line class="axisline" x1="${m.l}" y1="${m.t+ph}" x2="${W-m.r}" y2="${m.t+ph}"/>`;
+  s+=`<text class="axtitle" x="${m.l+pw/2}" y="${H-10}" text-anchor="middle">${METRICS[xk].ax} →</text>`;
+  s+=`<text class="axtitle" transform="translate(16,${m.t+ph/2}) rotate(-90)" text-anchor="middle">↑ ${METRICS[yk].ax}</text>`;
+
+  // ── Regression line(s) ─────────────────────────────
+  const isAllMode=state.active.size===Object.keys(CATS).length;
+  const reg=regression(d,xk,yk);
+  // In filtered mode, also compute the full-universe NBFC average regression
+  const regAll=!isAllMode?regression(DATA,xk,yk):null;
+
+  // clipPath keeps regression lines inside the plot area even when they would extrapolate beyond
+  s+=`<defs><clipPath id="plot-clip"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+
+  if(regAll){
+    // Draw NBFC avg reference line first (behind the category line)
+    const x1=Math.max(xmin,0.01),x2=xmax;
+    s+=`<line class="regline-all" clip-path="url(#plot-clip)" x1="${X(x1)}" y1="${Y(regAll.predict(x1))}" x2="${X(x2)}" y2="${Y(regAll.predict(x2))}"/>`;
+    // Label: clamp vertically so it stays readable inside the plot
+    const ly=Math.min(m.t+ph-6,Math.max(m.t+12,Y(regAll.predict(x2))+14));
+    s+=`<text class="axtxt" x="${X(x2)-4}" y="${ly}" text-anchor="end" font-style="italic" font-size="9" opacity="0.7">NBFC avg</text>`;
+  }
+
+  if(reg){
+    const x1=Math.max(xmin,0.01),x2=xmax;
+    s+=`<line class="regline" clip-path="url(#plot-clip)" x1="${X(x1)}" y1="${Y(reg.predict(x1))}" x2="${X(x2)}" y2="${Y(reg.predict(x2))}"/>`;
+    const ly=Math.min(m.t+ph-6,Math.max(m.t+12,Y(reg.predict(x2))-6));
+    s+=`<text class="axtxt" x="${X(x2)-4}" y="${ly}" text-anchor="end" font-style="italic" font-size="9">${isAllMode?'fair line':'category line'}</text>`;
+  }
+
+  let resid=[];
+  if(reg)d.forEach(p=>{if(p[xk]>0&&p[yk]>0)resid.push({t:p.t,r:p[yk]-reg.predict(p[xk])});});
+  resid.sort((a,b)=>b.r-a.r);
+  const labelSet=new Set();
+  resid.slice(0,4).forEach(o=>labelSet.add(o.t));
+  resid.slice(-4).forEach(o=>labelSet.add(o.t));
+  [...d].sort((a,b)=>b[sk]-a[sk]).slice(0,4).forEach(p=>labelSet.add(p.t));
+
+  // always label VC-backed companies regardless of residual/size rank
+  d.forEach(p=>{ if(p.vc) labelSet.add(p.t); });
+
+  // ── Pass 1: regular (non-VC) dots ─────────────────────────────────────
+  d.forEach(p=>{
+    if(p[xk]==null||p[yk]==null||p.vc) return;
+    const cx=X(p[xk]),cy=Y(p[yk]),r=R(p[sk]);
+    s+=`<circle class="dot" data-t="${p.t}" cx="${cx}" cy="${cy}" r="${r}" fill="${CATS[p.c].hex}" fill-opacity="0.65" stroke="${CATS[p.c].hex}" stroke-width="1"/>`;
+  });
+  // ── Pass 2: VC-backed dots — gold outer ring + halo ───────────────────
+  d.forEach(p=>{
+    if(p[xk]==null||p[yk]==null||!p.vc) return;
+    const cx=X(p[xk]),cy=Y(p[yk]),r=R(p[sk]);
+    // outer halo (pulsing glow effect via CSS animation on the class)
+    s+=`<circle class="vc-halo" cx="${cx}" cy="${cy}" r="${r+5}" fill="${CATS[p.c].hex}" fill-opacity="0.10" stroke="#c8961a" stroke-width="1" stroke-dasharray="3 2"/>`;
+    // main dot with gold border
+    s+=`<circle class="dot" data-t="${p.t}" cx="${cx}" cy="${cy}" r="${r}" fill="${CATS[p.c].hex}" fill-opacity="0.82" stroke="#c8961a" stroke-width="2.2"/>`;
+  });
+  // labels on top
+  d.forEach(p=>{
+    if(p[xk]==null||p[yk]==null||!labelSet.has(p.t))return;
+    const cx=X(p[xk]),cy=Y(p[yk]),r=R(p[sk]);
+    const dy=cy<m.t+35?r+13:-(r+5);
+    s+=`<text class="dlabel" x="${cx}" y="${cy+dy}" text-anchor="middle">${p.t}</text>`;
+  });
+
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=s;
+
+  const tip=document.getElementById('tip');
+  svg.querySelectorAll('.dot').forEach(c=>{
+    const p=DATA.find(x=>x.t===c.dataset.t);
+    c.addEventListener('mousemove',e=>{
+      const box=svg.getBoundingClientRect();
+      tip.style.opacity=1;
+      tip.innerHTML=`<b>${p.n}</b><br>${CATS[p.c].name}<br><span class="acc">${METRICS[yk].label} ${METRICS[yk].fmt(p[yk])}</span> · ${METRICS[xk].label} ${METRICS[xk].fmt(p[xk])}<br>${fmtCr(p.mcap)}`;
+      let lx=e.clientX-box.left+16,ly=e.clientY-box.top+8;
+      if(lx>box.width-180)lx=e.clientX-box.left-tip.offsetWidth-16;
+      tip.style.left=lx+'px';tip.style.top=ly+'px';
+    });
+    c.addEventListener('mouseleave',()=>tip.style.opacity=0);
+    c.addEventListener('click',()=>openDetail(p.t));
+  });
+  document.getElementById('sc-count').textContent=`${d.length} names · size = ${METRICS[sk].label}`;
+}
+
+/* ─── KEY READS ─────────────────────────── */
+function buildReads(){
+  const d=filtered(),xk=state.ax,yk=state.ay,reg=regression(d,xk,yk);
+  const isAllMode=state.active.size===Object.keys(CATS).length;
+  const el=document.getElementById('reads');
+  if(!reg){el.innerHTML=`<div class="read"><span class="lab">Note</span><span class="body">Too few points to fit a line for this filter.</span></div>`;return;}
+  const resid=d.filter(p=>p[xk]>0&&p[yk]>0).map(p=>({p,r:p[yk]-reg.predict(p[xk])}));
+  resid.sort((a,b)=>b.r-a.r);
+  const rich=resid[0],cheap=resid[resid.length-1];
+  const xlab=METRICS[xk].label,ylab=METRICS[yk].label;
+  // In filtered mode: compute NBFC avg regression for slope comparison
+  const regAll=!isAllMode?regression(DATA,xk,yk):null;
+  const vsCard=regAll?`<div class="read"><span class="lab">vs NBFC avg</span><span class="body">Category slope <b>${reg.slope.toFixed(3)}×</b> vs universe avg <b>${regAll.slope.toFixed(3)}×</b> — each +1pp ${xlab} buys ${reg.slope>regAll.slope?'<b>more</b> '+ylab+' here than in the broad NBFC set':'<b>less</b> '+ylab+' here than in the broad NBFC set'}.</span></div>`:'';
+  el.innerHTML=`
+    <div class="read"><span class="lab">Price of returns</span><span class="body">Each <b>+1pp ${xlab}</b> is worth ~<b>${reg.slope.toFixed(3)}×</b> of ${ylab} across this set.</span></div>
+    <div class="read"><span class="lab">Richest</span><span class="body"><b>${rich.p.n}</b> — <b>+${rich.r.toFixed(2)}×</b> above its ${xlab}-implied fair ${ylab}.</span></div>
+    <div class="read"><span class="lab">Cheapest</span><span class="body"><b>${cheap.p.n}</b> — <b>${cheap.r.toFixed(2)}×</b> below the line; most under-priced for its ${xlab}.</span></div>
+    ${vsCard}`;
+}
+
+/* ─── CATEGORY MEDIANS ───────────────────── */
+function buildCatMedians(){
+  const yk=state.ay,rows=[];
+  for(const k in CATS){
+    if(!state.active.has(k))continue;
+    const vals=DATA.filter(x=>x.c===k&&x[yk]!=null&&x[yk]>0).map(x=>x[yk]);
+    if(vals.length)rows.push({k,name:CATS[k].name,hex:CATS[k].hex,med:median(vals)});
+  }
+  rows.sort((a,b)=>b.med-a.med);
+  const max=Math.max(...rows.map(r=>r.med),1);
+  let html=`<div class="h">Median ${METRICS[yk].label} by category</div><div class="cmgrid">`;
+  rows.forEach(r=>{
+    html+=`<div class="cmrow"><div class="nm">${r.name}</div><div class="cmbar"><i style="width:${(r.med/max*100).toFixed(1)}%;background:${r.hex};opacity:.8"></i></div><div class="val">${r.med.toFixed(2)}×</div></div>`;
+  });
+  html+='</div>';
+  document.getElementById('catmed').innerHTML=html;
+}
+
+/* ─── TABLE ─────────────────────────────── */
+const COLS=[
+  {k:'t',l:'Ticker'},{k:'n',l:'Company'},{k:'c',l:'Category'},
+  {k:'mcap',l:'Mkt cap'},{k:'pb',l:'P/B'},{k:'pe',l:'P/E'},
+  {k:'roe',l:'RoE'},{k:'roa',l:'RoA'},{k:'aumg',l:'AUM gr'},
+  {k:'gnpa',l:'GNPA'},{k:'resid',l:'vs fair'},{k:'tag',l:'Tag'}
+];
+const TAGS=['—','Buy','Watch','Hold','Pass','Rich','Cheap'];
+
+function buildTable(){
+  const thead=document.getElementById('thead');
+  thead.innerHTML=COLS.map(c=>{
+    const sorted=state.sortKey===c.k,ar=sorted?(state.sortDir>0?'▲':'▼'):'';
+    return `<th class="${sorted?'sorted':''}" data-k="${c.k}">${c.l}<span class="ar">${ar}</span></th>`;
+  }).join('');
+  thead.querySelectorAll('th').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k;if(k==='tag')return;
+    if(state.sortKey===k)state.sortDir*=-1;else{state.sortKey=k;state.sortDir=(k==='t'||k==='n'||k==='c')?1:-1;}
+    buildTable();
+  });
+  const d=filtered(),reg=regression(d,state.ax,state.ay),residMap={};
+  d.forEach(p=>{if(reg&&p[state.ax]>0&&p[state.ay]>0)residMap[p.t]=p[state.ay]-reg.predict(p[state.ax]);});
+  const sk=state.sortKey;
+  d.sort((a,b)=>{
+    let va=sk==='resid'?residMap[a.t]??-99:a[sk],vb=sk==='resid'?residMap[b.t]??-99:b[sk];
+    if(va==null)va=-Infinity;if(vb==null)vb=-Infinity;
+    if(typeof va==='string')return va.localeCompare(vb)*state.sortDir;
+    return(va-vb)*state.sortDir;
+  });
+  document.getElementById('tbody').innerHTML=d.map(p=>{
+    const rv=residMap[p.t];
+    let rb='<span class="resid fair">n/a</span>';
+    if(rv!=null){const cls=rv>0.35?'rich':rv<-0.35?'cheap':'fair';rb=`<span class="resid ${cls}">${(rv>0?'+':'')+rv.toFixed(2)}×</span>`;}
+    const tagv=state.tags[p.t]||'—';
+    const tsel=`<select class="tagsel" data-t="${p.t}">${TAGS.map(t=>`<option ${t===tagv?'selected':''}>${t}</option>`).join('')}</select>`;
+    return `<tr>
+      <td class="tkr" data-t="${p.t}"><b>${p.t}</b></td>
+      <td class="nm">${p.n}</td>
+      <td style="text-align:left"><span class="badge" style="background:${CATS[p.c].hex}">${CATS[p.c].name}</span></td>
+      <td>${fmtCr(p.mcap)}</td>
+      <td>${METRICS.pb.fmt(p.pb)}</td>
+      <td>${METRICS.pe.fmt(p.pe)}</td>
+      <td>${p.roe.toFixed(1)}%</td>
+      <td>${p.roa.toFixed(1)}%</td>
+      <td>${p.aumg.toFixed(0)}%</td>
+      <td>${p.gnpa.toFixed(1)}%</td>
+      <td>${rb}</td>
+      <td style="text-align:left">${tsel}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tbody').querySelectorAll('.tkr').forEach(td=>td.onclick=()=>openDetail(td.dataset.t));
+  document.getElementById('tbody').querySelectorAll('.tagsel').forEach(s=>s.onchange=()=>{state.tags[s.dataset.t]=s.value;});
+}
+
+/* ─── DETAIL SHEET ───────────────────────── */
+function openDetail(t){
+  const p=DATA.find(x=>x.t===t),d=filtered();
+  const reg=regression(d.length>3?d:DATA,state.ax,state.ay);
+  let read='';
+  if(reg&&p[state.ax]>0&&p[state.ay]>0){
+    const rv=p[state.ay]-reg.predict(p[state.ax]),fair=reg.predict(p[state.ax]);
+    const dir=rv>0.35?'rich':rv<-0.35?'cheap':'fair';
+    const word=dir==='rich'?'<span class="acc">above</span>':dir==='cheap'?'<span class="acc">below</span>':'<span class="acc">on</span>';
+    read=`On a ${p.roe.toFixed(0)}% RoE, the fitted line implies a ${state.ay.toUpperCase()} of <span class="acc">${fair.toFixed(2)}×</span>. It actually trades at <span class="acc">${METRICS[state.ay].fmt(p[state.ay])}</span> — ${word} fair, residual <span class="acc">${(rv>0?'+':'')+rv.toFixed(2)}×</span> vs peers in view.`;
+  }else{
+    read=`Excluded from the fitted line (loss-making or non-positive metric). Read this name on absolute book value and asset-quality trajectory.`;
+  }
+  document.getElementById('sheet').innerHTML=`
+    <div class="sh-top">
+      <div>
+        <h2>${p.n}</h2>
+        <div class="tk">${p.t} · NSE/BSE</div>
+        <span class="catpill" style="background:${CATS[p.c].hex}">${CATS[p.c].name}</span>
+        ${p.vc?`<span class="catpill" style="background:#c8961a;margin-left:6px">VC-backed IPO</span>`:''}
+      </div>
+      <button class="closeb" id="closeb">✕</button>
+    </div>
+    <div class="mcards">
+      <div class="mcard"><div class="k">Market cap</div><div class="v">${fmtCr(p.mcap)}</div></div>
+      <div class="mcard"><div class="k">P/B</div><div class="v">${METRICS.pb.fmt(p.pb)}</div></div>
+      <div class="mcard"><div class="k">P/E</div><div class="v">${METRICS.pe.fmt(p.pe)}</div></div>
+      <div class="mcard"><div class="k">RoE</div><div class="v">${p.roe.toFixed(1)}<small>%</small></div></div>
+      <div class="mcard"><div class="k">RoA</div><div class="v">${p.roa.toFixed(1)}<small>%</small></div></div>
+      <div class="mcard"><div class="k">AUM growth</div><div class="v">${p.aumg.toFixed(0)}<small>%</small></div></div>
+      <div class="mcard"><div class="k">Gross NPA</div><div class="v">${p.gnpa.toFixed(1)}<small>%</small></div></div>
+      <div class="mcard"><div class="k">NIM</div><div class="v">${p.nim.toFixed(1)}<small>%</small></div></div>
+    </div>
+    <div class="sh-read">${read}</div>
+    <div class="sh-note">
+      <div class="k">Note — the thesis in one breath</div>
+      <textarea id="noteta">${state.notes[p.t]||''}</textarea>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('closeb').onclick=closeDetail;
+  document.getElementById('noteta').oninput=e=>{state.notes[p.t]=e.target.value;};
+}
+function closeDetail(){document.getElementById('overlay').classList.remove('show');}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeDetail();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
+
+/* ─── AXIS SELECTORS ─────────────────────── */
+function buildAxisSelectors(){
+  const fill=(id,opts,sel)=>{document.getElementById(id).innerHTML=opts.map(o=>`<option value="${o}" ${o===sel?'selected':''}>${METRICS[o].label}</option>`).join('');};
+  fill('ax-x',X_OPTS,state.ax);fill('ax-y',Y_OPTS,state.ay);fill('ax-s',S_OPTS,state.as_);
+  document.getElementById('ax-x').onchange=e=>{state.ax=e.target.value;renderAll();};
+  document.getElementById('ax-y').onchange=e=>{state.ay=e.target.value;renderAll();};
+  document.getElementById('ax-s').onchange=e=>{state.as_=e.target.value;buildScatter();};
+}
+
+/* ─── LEGEND ────────────────────────────── */
+function buildLegend(){
+  const catHtml=Object.keys(CATS).filter(k=>state.active.has(k))
+    .map(k=>`<span><i style="background:${CATS[k].hex}"></i>${CATS[k].name}</span>`).join('');
+  // VC indicator — only show if any vc-backed companies are in the current filter
+  const hasVC=filtered().some(p=>p.vc);
+  const vcHtml=hasVC?`<span style="margin-left:12px;padding-left:12px;border-left:1px solid var(--line)"><svg width="14" height="14" viewBox="0 0 14 14" style="vertical-align:middle;margin-right:4px"><circle cx="7" cy="7" r="5" fill="#8a5079" fill-opacity="0.75" stroke="#c8961a" stroke-width="2"/></svg>VC-backed IPO</span>`:'';
+  document.getElementById('legend').innerHTML=catHtml+vcHtml;
+}
+
+/* ─── RENDER ────────────────────────────── */
+function renderAll(){buildFilters();buildKpis();buildReads();buildScatter();buildLegend();buildCatMedians();buildTable();}
+buildAxisSelectors();
+renderAll();
+</script>
+</body>
+</html>
